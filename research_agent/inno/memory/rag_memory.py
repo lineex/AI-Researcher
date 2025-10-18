@@ -5,11 +5,10 @@ from typing import List, Dict
 import chromadb
 from chromadb.utils import embedding_functions
 from abc import ABC, abstractmethod
-from openai import OpenAI
 import numpy as np
 from chromadb.api.types import QueryResult
 chromadb.logger.setLevel(chromadb.logging.ERROR)
-from research_agent.constant import API_BASE_URL
+from research_agent.llm_client import llm_embed
 
 class Memory:
     def __init__(
@@ -34,10 +33,9 @@ class Memory:
         self.client.get_or_create_collection(
                 self.collection_name,
             ) 
-        # use the OpenAI embedding function if the openai section is set in the configuration.
+        # use the OpenAI-compatible embedding function via LiteLLM if platform set to 'OpenAI'
         if platform == 'OpenAI':
-            openai_client = OpenAI(api_key=api_key or os.environ["OPENAI_API_KEY"], base_url=API_BASE_URL)
-            self.embedder = lambda x: [i.embedding for i in openai_client.embeddings.create(input=x, model=embedding_model).data]
+            self.embedder = lambda x: llm_embed(x, model=embedding_model)
         else:
             # self.embedder = embedding_functions.DefaultEmbeddingFunction()
             self.embedder = embedding_functions.SentenceTransformerEmbeddingFunction(model_name="all-MiniLM-L6-v2")

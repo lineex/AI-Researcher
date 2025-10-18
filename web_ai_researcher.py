@@ -463,9 +463,12 @@ DEFAULT_ENV_TEMPLATE = """#===========================================
 # (See https://docs.camel-ai.org/key_modules/models.html#)
 #===========================================
 
-# OPENAI API (https://platform.openai.com/api-keys)
+# OPENAI API (OpenAI-compatible gateways supported)
 OPENAI_API_KEY='Your_Key'
-# OPENAI_API_BASE_URL=""
+# OPENAI_BASE_URL="https://your-gateway.example.com/v1"
+# OPENAI_MODEL="gpt-4o-mini-2024-07-18"
+# OPENAI_ORG=""
+# LLM_EXTRA_HEADERS='{"X-Proxy-Label":"my-app"}'
 
 # Azure OpenAI API
 # AZURE_OPENAI_BASE_URL=""

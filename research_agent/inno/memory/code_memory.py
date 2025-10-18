@@ -1,7 +1,7 @@
 import os
 from typing import List, Dict
 from research_agent.inno.memory.rag_memory import Memory, Reranker
-from litellm import completion
+from research_agent.llm_client import llm_completion
 import re
 
 class CodeMemory(Memory):
@@ -168,7 +168,7 @@ class CodeReranker(Reranker):
             "messages": chat_history,
             "stream": False,
         }
-        response = completion(**create_params)
+        response = llm_completion(**create_params)
         reranked_results = self.parse_results(response.choices[0].message.content)
         reranked_results = self.wrap_reranked_results(reranked_results)
         return reranked_results

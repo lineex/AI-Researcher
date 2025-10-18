@@ -36,7 +36,7 @@ LOG_PATH = global_state.LOG_PATH
 EVAL_MODE = str_to_bool(os.getenv('EVAL_MODE', False))
 BASE_IMAGES = os.getenv('BASE_IMAGES', "tjbtech1/paperapp:latest")
 
-COMPLETION_MODEL = os.getenv('COMPLETION_MODEL', "gpt-4o-2024-08-06") # gpt-4o-2024-08-06
+COMPLETION_MODEL = os.getenv('OPENAI_MODEL', os.getenv('COMPLETION_MODEL', "gpt-4o-2024-08-06")) # can be overridden by OPENAI_MODEL
 EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL', "text-embedding-3-small")
 CHEEP_MODEL = os.getenv('CHEEP_MODEL', "gpt-4o-mini-2024-07-18")
 # BASE_URL = os.getenv('BASE_URL', None)
@@ -45,7 +45,7 @@ CHEEP_MODEL = os.getenv('CHEEP_MODEL', "gpt-4o-mini-2024-07-18")
 GPUS = os.getenv('GPUS', None)
 
 FN_CALL = str_to_bool(os.getenv('FN_CALL', True))
-API_BASE_URL = os.getenv('API_BASE_URL', None)
+API_BASE_URL = os.getenv('OPENAI_BASE_URL', os.getenv('API_BASE_URL', None))
 ADD_USER = str_to_bool(os.getenv('ADD_USER', False))
 
 NON_FN_CALL = str_to_bool(os.getenv('NON_FN_CALL', False))
