@@ -14,7 +14,7 @@ import asyncio
 from prompts import MATH_COT_PROMPT
 from constant import *
 
-import openai
+from research_agent.llm_client import llm_acompletion
 
 def save_yaml(path: Path, data, sort_keys=True):
     with open(path, "w") as f:
@@ -30,12 +30,11 @@ async def run_inference(item, save_dir, model, base_url):
     prompt += "Please given your final answer (answer ONLY) within the format of `Final Answer: The final answer is <answer>. I hope it is correct.` after your reasoning \n"
     prompt += "For example: According to ...\nFinal Answer: The final answer is $24$. I hope it is correct.\n"
 
-    client = openai.AsyncOpenAI(base_url=base_url)
     messages = [
         {"role": "user", "content": prompt},
     ]
 
-    response = await client.chat.completions.create(
+    response = await llm_acompletion(
         model=model,
         messages=messages,
     )
