@@ -1,18 +1,17 @@
 import os
 from typing import List, Dict
 from research_agent.inno.memory.rag_memory import Memory, Reranker
-import openai
 import re
 from research_agent.inno.memory.code_tree.code_parser import CodeParser, to_dataframe_row
 from tree_sitter import Language
 from loguru import logger
-from openai import OpenAI
 import pandas as pd
+from research_agent.llm_client import llm_embed
 class CodeTreeMemory(Memory):
     def __init__(self, project_path: str, db_name: str = '.code_tree', platform: str = 'OpenAI', api_key: str = None, embedding_model: str = "text-embedding-ada-002"):
         super().__init__(project_path, db_name, platform, api_key, embedding_model)
         self.collection_name = 'code_tree_memory'
-        self.embedder = OpenAI(api_key=api_key)
+        self.embedding_model = embedding_model
         
 
     def add_code_files(self, directory: str, exclude_prefix: List[str] = ["workplace_"]):
@@ -40,13 +39,14 @@ class CodeTreeMemory(Memory):
             directory
         )
         snippet_texts = list(map(lambda x: x.snippet.decode("ISO-8859-1"), parsed_snippets))
-        embedded_texts = self.embedder.embeddings.create(input=snippet_texts, model="text-embedding-3-small").data
+        # Create embeddings for each snippet text via OpenAI-compatible gateway
+        embedded_texts = llm_embed(snippet_texts, model=self.embedding_model)
         embedded_snippets = []
-        for code_text, embedding, snippet in zip(
+        for code_text, embedding_vec, snippet in zip(
             snippet_texts, embedded_texts, parsed_snippets
         ):
             snippet.snippet = code_text
-            snippet.embedding = embedding.embedding
+            snippet.embedding = embedding_vec
             embedded_snippets.append(snippet)
 
         # Convert Snippets to DataFrame for ChromaDB Ingestion
@@ -77,7 +77,7 @@ class CodeTreeMemory(Memory):
         Returns:
             List[Dict]: The query results list
         """
-        query_embedding = self.embedder.embeddings.create(input=[query_text], model="text-embedding-3-small").data[0].embedding
+        query_embedding = llm_embed([query_text], model=self.embedding_model)[0]
         results = self.client.get_or_create_collection(self.collection_name).query(query_embeddings=[query_embedding], n_results=n_results)
         return [
             {

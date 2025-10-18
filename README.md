@@ -204,6 +204,27 @@ TASK_LEVEL=task1
 MAX_ITER_TIMES=0
 ```
 
+#### OpenAI-compatible custom API
+
+To use a self-hosted or third-party OpenAI-compatible gateway, configure the following environment variables (in your `.env` file or environment):
+
+- OPENAI_API_KEY (required)
+- OPENAI_BASE_URL (optional), e.g. `https://your-gateway.example.com/v1`
+- OPENAI_MODEL (optional, defaults to `gpt-4o-mini-2024-07-18`)
+- OPENAI_ORG (optional)
+- LLM_EXTRA_HEADERS (optional, JSON string for extra HTTP headers)
+
+Both the GUI and pipeline share the same unified client and will respect these variables. If `OPENAI_BASE_URL` is not set, the official OpenAI endpoint will be used by default.
+
+You can run a quick smoke check for your configuration:
+
+```bash
+python scripts/smoke_llm.py
+```
+
+If `OPENAI_API_KEY` is missing, the smoke check only validates configuration without making a network request.
+
+
 ### 🔥 Web GUI
 
 We add a webgui based on gradio. Just run the following command: 

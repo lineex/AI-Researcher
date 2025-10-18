@@ -18,7 +18,7 @@ from .types import (
     Response,
     Result,
 )
-from litellm import completion, acompletion
+
 from pathlib import Path
 from .logger import MetaChainLogger, LoggerManager
 from httpx import RemoteProtocolError, ConnectError
@@ -30,8 +30,8 @@ from tenacity import (
     retry_if_exception_type, 
     RetryCallState
 )
-from openai import AsyncOpenAI
-from research_agent.constant import  API_BASE_URL, NOT_SUPPORT_SENDER, MUST_ADD_USER, NOT_SUPPORT_FN_CALL, NOT_USE_FN_CALL
+
+from research_agent.constant import  NOT_SUPPORT_SENDER, MUST_ADD_USER, NOT_SUPPORT_FN_CALL, NOT_USE_FN_CALL
 from research_agent.inno.fn_call_converter import convert_tools_to_description, convert_non_fncall_messages_to_fncall_messages, SYSTEM_PROMPT_SUFFIX_TEMPLATE, convert_fn_messages_to_non_fn_messages, interleave_user_into_messages
 from research_agent.inno.memory.utils import encode_string_by_tiktoken, decode_tokens_by_tiktoken
 import re
@@ -143,7 +143,6 @@ class MetaChain:
             "tools": tools or None,
             "tool_choice": agent.tool_choice,
             "stream": stream,
-            "base_url": API_BASE_URL,
         }
 
         if create_params['model'].startswith("mistral"):
@@ -156,7 +155,8 @@ class MetaChain:
         if tools and create_params['model'].startswith("gpt"):
             create_params["parallel_tool_calls"] = agent.parallel_tool_calls
 
-        return completion(**create_params)
+        from research_agent.llm_client import llm_completion
+        return llm_completion(**create_params)
 
     def handle_function_result(self, result, debug) -> Result:
         match result:
@@ -380,7 +380,6 @@ class MetaChain:
                 "tools": tools or None,
                 "tool_choice": agent.tool_choice,
                 "stream": stream,
-                "base_url": API_BASE_URL,
             }
             NO_SENDER_MODE = False
             for not_sender_model in NOT_SUPPORT_SENDER:
@@ -397,7 +396,8 @@ class MetaChain:
 
             if tools and create_params['model'].startswith("gpt"):
                 create_params["parallel_tool_calls"] = agent.parallel_tool_calls
-            completion_response = await acompletion(**create_params)
+            from research_agent.llm_client import llm_acompletion
+            completion_response = await llm_acompletion(**create_params)
         elif create_model in NOT_USE_FN_CALL:
             assert agent.tool_choice == "required", f"Non-function calling mode MUST use tool_choice = 'required' rather than {agent.tool_choice}"
             last_content = messages[-1]["content"]
@@ -424,9 +424,9 @@ class MetaChain:
                 "model": create_model,
                 "messages": messages,
                 "stream": stream,
-                "base_url": API_BASE_URL,
             }
-            completion_response = await acompletion(**create_params)
+            from research_agent.llm_client import llm_acompletion
+            completion_response = await llm_acompletion(**create_params)
             last_message = [{"role": "assistant", "content": completion_response.choices[0].message.content}]
             converted_message = convert_non_fncall_messages_to_fncall_messages(last_message, tools)
             converted_tool_calls = [ChatCompletionMessageToolCall(**tool_call) for tool_call in converted_message[0]["tool_calls"]]
